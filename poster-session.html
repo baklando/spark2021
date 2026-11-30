@@ -1070,7 +1070,7 @@ footer a:hover { color: #fff; text-decoration: underline; }
     $('hero-desc').textContent   = fill(SITE.intro);
     $('fact-row').innerHTML =
         '<div class="fact"><dt>행사 일자</dt><dd>' + dotDate(SITE.date) + '<small>' + esc(SITE.time) + '</small></dd></div>' +
-        '<div class="fact"><dt>장소</dt><dd>' + esc(SITE.place) + '</dd></div>' +
+       '<div class="fact"><dt>장소</dt><dd>' + esc(tidy(SITE.place)).replace(/\n/g, '<br>') + '</dd></div>' +
         '<div class="fact"><dt>신청 마감</dt><dd>' + dotDate(SITE.apply.end) + '</dd></div>';
 
     /* ── 행사 소개 ──────────────────────────── */
