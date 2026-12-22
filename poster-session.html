@@ -591,12 +591,10 @@ header {
 /* ── 신청 폼 ──────────────────────────────── */
 .form-card {
     padding: 36px 34px 38px;
-    position: sticky;
-    top: 90px;
     box-shadow: var(--lift-hi);
 }
 @media (max-width: 940px) {
-    .form-card { position: static; padding: 28px 22px 32px; order: -1; }
+    .form-card { padding: 28px 22px 32px; order: -1; }
 }
 
 .form-header {
@@ -640,7 +638,7 @@ header {
     border: 1px solid var(--rule-strong);
     border-radius: 2px;
     font-family: inherit;
-    font-size: 0.94rem;
+    font-size: 16px;   /* 16px보다 작으면 아이폰에서 입력칸을 누를 때 화면이 확대됨 */
     color: var(--ink);
     background: #fcfcfb;
     transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
@@ -1197,6 +1195,20 @@ footer a:hover { color: #fff; text-decoration: underline; }
             return;
         }
 
+        /* 공백만 입력한 경우 막기 */
+        const name        = form.elements['name'].value.trim();
+        const affiliation = form.elements['affiliation'].value.trim();
+        if (!name) {
+            toast('이름을 입력해 주세요.', true);
+            form.elements['name'].focus();
+            return;
+        }
+        if (!affiliation) {
+            toast('소속을 입력해 주세요.', true);
+            form.elements['affiliation'].focus();
+            return;
+        }
+
         const phone = phoneInput.value;
         if (!/^010-\d{4}-\d{4}$/.test(phone)) {
             toast('휴대폰 번호를 010-0000-0000 형식으로 입력해 주세요.', true);
@@ -1215,9 +1227,9 @@ footer a:hover { color: #fff; text-decoration: underline; }
 
         // ※ 아래 항목 이름(name, phone …)은 구글 시트 스크립트와 맞춰져 있으므로 바꾸지 마세요.
         const payload = {
-            name:        form.elements['name'].value,
+            name:        name,
             phone:       phone,
-            affiliation: form.elements['affiliation'].value,
+            affiliation: affiliation,
             role:        form.elements['role'].value,
             source:      form.elements['source'].value,
             photoAgree:  photoAgree.value,
@@ -1226,17 +1238,20 @@ footer a:hover { color: #fff; text-decoration: underline; }
 
         fetch(SITE.sheetUrl, {
             method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload)   // ※ headers를 추가하면 구글이 요청을 거부하므로 넣지 마세요.
         })
-        .then(() => {
-            // no-cors 응답은 본문을 읽을 수 없으므로 전송 완료를 성공으로 처리합니다.
+        .then(res => res.json())
+        .then(result => {
+            // Apps Script가 { ok: true } 로 답한 경우에만 접수 완료로 처리합니다.
+            if (!result || result.ok !== true) throw new Error('save failed');
+
             form.style.display = 'none';
             $('success-view').style.display = 'block';
+            document.querySelector('.form-card').scrollIntoView({ block: 'center' });   // 완료 문구가 보이도록 이동
             celebrate();
         })
         .catch(() => {
-            msgArea.textContent   = '제출에 실패했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.';
+            msgArea.textContent   = '신청이 저장되었는지 확인하지 못했습니다. 잠시 후 다시 시도해 주세요. 계속 안 되면 ' + SITE.contact.email + ' 로 문의해 주세요.';
             submitBtn.disabled    = false;
             submitBtn.textContent = '신청하기';
         });
