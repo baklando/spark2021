@@ -1194,6 +1194,21 @@ footer a:hover { color: #fff; text-decoration: underline; }
         checkApplyPeriod();
     }
 
+    /* 접수 시작 전에 들어온 사람: 시작 시각이 되면 새로고침 없이 폼을 자동으로 엶 */
+    if (new Date() < START_AT) {
+        const openWhenReady = () => {
+            if (new Date() < START_AT) return;
+            clearInterval(openTimer);
+            document.removeEventListener('visibilitychange', openWhenReady);
+            resetButton();
+            $('process-status').innerHTML = '지금은 <b>' + esc(fill(steps[0].label)) + '</b> (' +
+                range(steps[0].start, steps[0].end) + ')';
+            toast('지원서 접수가 시작되었습니다.');
+        };
+        const openTimer = setInterval(openWhenReady, 1000);                // 1초마다 확인
+        document.addEventListener('visibilitychange', openWhenReady);      // 다른 탭에서 돌아왔을 때도 확인
+    }
+
     /* 제출 */
     applyForm.addEventListener('submit', function (e) {
         e.preventDefault();
