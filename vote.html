@@ -51,8 +51,6 @@ dialog::backdrop{background:rgba(19,38,56,.72)}
 dialog h2{font-size:23px;padding-bottom:12px;border-bottom:4px solid var(--ink)}
 .pick{border-bottom:1px solid var(--rule);padding:10px 0;font-size:15px;line-height:1.5;display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px}
 .pick b{font:700 16px/1.45 var(--serif);color:var(--accent)}
-.f{display:block;margin:16px 0 0;font-weight:500}.f input{margin-top:6px}
-#code{font:700 30px/1 var(--serif);letter-spacing:.35em;text-align:center;height:62px}
 .note{font-size:14px;color:var(--mid);margin:14px 0 16px}.bad{color:#b3261e;font-weight:500;margin:10px 0 0}
 .two{display:grid;grid-template-columns:auto 1fr;gap:10px}
 .msg{padding:28px 22px}.msg h2{font-size:22px;margin-bottom:8px}.msg p{margin:0;color:var(--mid)}
@@ -72,7 +70,6 @@ dialog h2{font-size:23px;padding-bottom:12px;border-bottom:4px solid var(--ink)}
 <div class="bar" id="bar" hidden><p class="say" id="say" role="status"></p><div><div class="dots" id="dots"></div><button class="go" id="next">투표하기</button></div></div>
 <dialog id="dlg"><form id="send">
   <h2>이대로 투표할까요?</h2><div id="sum"></div>
-  <label class="f" id="codebox">행사장 화면의 4자리 코드<input id="code" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*"></label>
   <p class="bad" id="err" role="alert"></p>
   <p class="note">제출하면 바꿀 수 없어요. 익명 투표라서 이 카드를 썼다는 사실만 남고, 어떤 포스터를 골랐는지는 카드와 연결해 저장하지 않습니다.</p>
   <div class="two"><button type="button" class="go line" id="back">다시 고르기</button><button class="go" id="ok">제출</button></div>
@@ -152,20 +149,18 @@ function start() {
     });
     $('none').hidden = n > 0;
   };
-  $('next').onclick = function () { $('sum').innerHTML = rows(picks); $('codebox').hidden = !B.code; $('err').textContent = ''; $('dlg').showModal(); if (B.code) $('code').focus(); };
-  $('code').oninput = function () { $('err').textContent = ''; };
+  $('next').onclick = function () { $('sum').innerHTML = rows(picks); $('err').textContent = ''; $('dlg').showModal(); };
   $('back').onclick = function () { if (!busy) $('dlg').close(); };
   $('dlg').oncancel = function (e) { if (busy) e.preventDefault(); };
   $('send').onsubmit = function (e) {
     e.preventDefault(); if (busy) return;
-    if (B.code && !/^\d{4}$/.test($('code').value)) { $('err').textContent = '행사장 화면에 떠 있는 숫자 4개를 넣어 주세요.'; return; }
     if (!rid) { rid = newRid(); save(); }
     busy = true; $('ok').disabled = true; $('ok').textContent = '보내는 중…'; $('err').textContent = '';
-    call({ a: 'vote', t: B.t, picks: picks, code: $('code').value, rid: rid }).then(function (r) {
+    call({ a: 'vote', t: B.t, picks: picks, rid: rid }).then(function (r) {
       if (r.ok) { $('dlg').close(); return done(picks); }
       if (r.error === 'used') { $('dlg').close(); return used('먼저 보낸 투표가 이미 접수되어 있습니다.'); }
       if (r.error === 'closed') { $('dlg').close(); $('hi').textContent = '투표가 닫혀 있어요'; return message('지금은 투표 시간이 아니에요', '투표가 열리면 카드의 QR을 다시 찍어 주세요.'); }
-      $('err').textContent = r.msg; if (r.error === 'code') $('code').select();
+      $('err').textContent = r.msg;
     }).catch(function () {
       $('err').textContent = '연결이 끊겼어요. 인터넷을 확인하고 제출을 다시 눌러 주세요. 두 번 눌러도 한 번만 기록됩니다.';
     }).finally(function () { busy = false; $('ok').disabled = false; $('ok').textContent = '제출'; });
