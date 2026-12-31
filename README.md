@@ -3,7 +3,7 @@
 생명과학 연합학술동아리 **SPARK**(Scientific Poster on Analysis of Research Knowledge)의 공식 홈페이지입니다.
 
 - **사이트:** [spark2021.com](https://spark2021.com)
-- **기획 · 디자인 · 개발:** [baklando](https://github.com/baklando) (2026)
+- **기획 · 디자인 · 개발:** [baklando](leejinjae)(https://github.com/baklando) (2026)
 
 ## 페이지 구성
 
